@@ -1,0 +1,34 @@
+{
+  "trial": "uncertain",
+  "witness": "card-review",
+  "links": [
+    {
+      "before": "old-s1",
+      "after": "new-s1",
+      "sector": "shelf",
+      "window": "north-interval",
+      "station": "edge-02"
+    },
+    {
+      "before": "old-s1",
+      "after": "new-s2",
+      "sector": "shelf",
+      "window": "north-interval",
+      "station": "edge-02"
+    },
+    {
+      "before": "old-s2",
+      "after": "new-s1",
+      "sector": "shelf",
+      "window": "north-interval",
+      "station": "edge-02"
+    },
+    {
+      "before": "old-s2",
+      "after": "new-s2",
+      "sector": "shelf",
+      "window": "north-interval",
+      "station": "edge-02"
+    }
+  ]
+}

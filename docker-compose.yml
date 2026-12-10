@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "18595:18595"
+    volumes:
+      - workbench_state:/state
+volumes:
+  workbench_state:

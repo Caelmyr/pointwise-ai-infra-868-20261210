@@ -1,0 +1,78 @@
+{
+  "trial": "uncertain",
+  "processor": "quiet-v2",
+  "rows": [
+    {
+      "clip": "old-p1",
+      "link": "p1",
+      "sector": "pond",
+      "stage": "before",
+      "value": 3,
+      "listener": "listen-old",
+      "source": "rec-1"
+    },
+    {
+      "clip": "new-p1",
+      "link": "p1",
+      "sector": "pond",
+      "stage": "after",
+      "value": 5,
+      "listener": "listen-new",
+      "source": "rec-2"
+    },
+    {
+      "clip": "old-p2",
+      "link": "p2",
+      "sector": "pond",
+      "stage": "before",
+      "value": 5,
+      "listener": "listen-old",
+      "source": "rec-1"
+    },
+    {
+      "clip": "new-p2",
+      "link": "p2",
+      "sector": "pond",
+      "stage": "after",
+      "value": 7,
+      "listener": "listen-new",
+      "source": "rec-2"
+    },
+    {
+      "clip": "old-s1",
+      "link": "swap",
+      "sector": "shelf",
+      "stage": "before",
+      "value": 2,
+      "listener": "listen-old",
+      "source": "rec-1"
+    },
+    {
+      "clip": "new-s1",
+      "link": "swap",
+      "sector": "shelf",
+      "stage": "after",
+      "value": 4,
+      "listener": "listen-new",
+      "source": "rec-2"
+    },
+    {
+      "clip": "old-s2",
+      "link": "swap",
+      "sector": "shelf",
+      "stage": "before",
+      "value": 8,
+      "listener": "listen-old",
+      "source": "rec-1"
+    },
+    {
+      "clip": "new-s2",
+      "link": "swap",
+      "sector": "shelf",
+      "stage": "after",
+      "value": 10,
+      "listener": "listen-new",
+      "source": "rec-2"
+    }
+  ]
+}
