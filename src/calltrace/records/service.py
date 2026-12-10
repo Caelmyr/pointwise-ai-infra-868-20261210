@@ -58,6 +58,27 @@ class ListeningArchive:
             raise NotFound(f"unknown certificate {name}")
         return json.loads(row[0])
 
+    def store_witness(self, book):
+        serialized = stringify(book)
+        old = self.session.execute(
+            "SELECT document FROM witness_book WHERE witness=? AND trial=?",
+            (book["witness"], book["trial"]),
+        ).fetchone()
+        if old is not None:
+            if old[0] != serialized:
+                raise Conflict(f"witness {book['witness']} already binds different evidence for {book['trial']}")
+            return False
+        self.session.execute("INSERT INTO witness_book VALUES(?,?,?)",
+                             (book["witness"], book["trial"], serialized))
+        return True
+
+    def witnesses(self, trial):
+        rows = self.session.execute(
+            "SELECT document FROM witness_book WHERE trial=? ORDER BY witness",
+            (trial,),
+        ).fetchall()
+        return [json.loads(row[0]) for row in rows]
+
     def register_use(self, requested, evidence):
         self.session.execute(
             "INSERT INTO processing_job VALUES(?,?,?,?,?,?)",

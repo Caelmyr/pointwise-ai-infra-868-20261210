@@ -54,11 +54,13 @@ def handover(ledger, identifier):
     verified = audit(ledger, identifier)
     job = verified["job"]
     evidence = verified["evidence"]
+    grant = evidence["grant"]
     return {
         "job": identifier,
-        "input_clip": evidence["grant"]["clip"],
-        "reference_clip": evidence["grant"]["paired_after"],
-        "sector": evidence["grant"]["sector"],
+        "input_clip": grant["clip"],
+        "reference_clip": grant["paired_after"],
+        "pairing_status": "confirmed" if grant["paired_after"] is not None else "panel-feasible",
+        "sector": grant["sector"],
         "processor": evidence["processor"],
         "trial": evidence["trial"],
         "certificate": job["request"]["certificate"],

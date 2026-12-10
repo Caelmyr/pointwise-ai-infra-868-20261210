@@ -1,9 +1,20 @@
 """Store a paired review and issue an immutable adoption determination."""
 from ..clips.service import checksum, inventory, parse_sheet
 from ..config import fields
+from ..pairing import _witness
+from ..pairing._links import indexed, resolve
 from ..pairing.service import paired_evidence, paired_inventory, score_segments, transition_matrix, unmatched_sources
 from ..records.contracts import Conflict, identity
-from ._policy import authorizations, from_payload, objections
+from ._policy import (
+    authorizations,
+    confirmed_objections,
+    from_payload,
+    mode_from_payload,
+    objections,
+    panel_authorizations,
+    panel_objections,
+    panel_reservations,
+)
 
 
 def load(ledger, payload):
@@ -13,38 +24,86 @@ def load(ledger, payload):
     return {**result, "created": created}
 
 
-def evaluate(ledger, name):
+def register_witness(ledger, payload):
+    fields(payload, ("trial", "witness", "links"))
+    name = identity(payload["trial"], "trial")
+    stored = ledger.trial(name)
+    sheet = parse_sheet(stored["sheet"])
+    if stored["fingerprint"] != checksum(sheet):
+        raise Conflict("trial input fingerprints disagree")
+    confirmed, missing = resolve(indexed([sheet.rows]))
+    book = _witness.parse_witness(payload, sheet, missing, confirmed)
+    created = ledger.store_witness(book)
+    reviewed = _assess(ledger, name)
+    return {
+        "witness": book,
+        "created": created,
+        "feasibility": reviewed["summary"].get("feasibility"),
+        "panel": reviewed["summary"].get("panel"),
+    }
+
+
+def _assess(ledger, name):
     trial = ledger.trial(identity(name, "trial"))
     sheet = parse_sheet(trial["sheet"])
     if trial["fingerprint"] != checksum(sheet):
         raise Conflict("trial input fingerprints disagree")
-    result = score_segments([sheet.rows])
+    books = ledger.witnesses(name)
+    summary = score_segments([sheet.rows], books)
+    return {"trial": sheet.trial, "processor": sheet.processor,
+            "fingerprint": trial["fingerprint"], "summary": summary, "sheet": sheet}
+
+
+def evaluate(ledger, name):
+    assessed = _assess(ledger, name)
     return {
-        "trial": sheet.trial,
-        "processor": sheet.processor,
-        "fingerprint": trial["fingerprint"],
-        "summary": result,
-        "inventory": paired_inventory(result),
+        "trial": assessed["trial"],
+        "processor": assessed["processor"],
+        "fingerprint": assessed["fingerprint"],
+        "summary": assessed["summary"],
+        "inventory": paired_inventory(assessed["summary"]),
     }
 
 
 def certify(ledger, payload):
-    fields(payload, ("certificate", "trial", "rule"))
+    fields(payload, ("certificate", "trial", "rule"), optional=("mode",))
     identifier = identity(payload["certificate"], "certificate")
     rule = from_payload(payload["rule"])
+    mode = mode_from_payload(payload.get("mode"))
     assessed = evaluate(ledger, payload["trial"])
     summary = assessed["summary"]
-    reasons = objections(summary, rule)
+    panel_threshold = None
+    reservations = []
+    if "feasibility" in summary:
+        panel_threshold = _witness.threshold_assessment(summary["panel"], rule)
+        if mode == "panel":
+            reasons = panel_objections(summary, rule, panel_threshold)
+            # Whole-panel adoption is possible only when every feasible
+            # maximum matching clears the threshold and no clip is uncovered.
+            scope = [] if reasons else panel_authorizations(summary)
+            reservations = panel_reservations(summary, panel_threshold)
+        else:
+            reasons = confirmed_objections(summary, rule, panel_threshold)
+            reservations = panel_reservations(summary, panel_threshold)
+            # A guessed association can never release a clip: only confirmed
+            # fine-grained pairs enter the authorization scope.
+            scope = [] if reasons else authorizations(summary)
+    else:
+        reasons = objections(summary, rule)
+        scope = [] if reasons else authorizations(summary)
     certificate = {
         "certificate": identifier,
         "trial": assessed["trial"],
         "processor": assessed["processor"],
         "fingerprint": assessed["fingerprint"],
+        "mode": mode,
         "rule": rule.to_record(),
         "summary": summary,
+        "panel_threshold": panel_threshold,
         "result": "held" if reasons else "approved",
         "objections": reasons,
-        "scope": [] if reasons else authorizations(summary),
+        "panel_reservations": reservations,
+        "scope": scope,
     }
     ledger.sign(certificate)
     return certificate

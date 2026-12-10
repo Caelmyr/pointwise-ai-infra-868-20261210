@@ -23,6 +23,7 @@ class Application:
         Operation("proof", "GET", "核对历史证书依据的评估册"),
         Operation("handover", "GET", "生成实际归档任务的处理依据"),
         Operation("load", "POST", "登记旧版和候选版的片段评分"),
+        Operation("witness", "POST", "登记换卡区域可信见证册并复验可行关联"),
         Operation("evaluate", "GET", "核对配对和改善率"),
         Operation("evidence", "GET", "查验配对的原始片段和得分"),
         Operation("inventory", "GET", "查看两侧得分及分域覆盖"),
@@ -37,7 +38,8 @@ class Application:
         self.state = state
 
     def run(self, name, payload):
-        mutation = {"load": verdicts.load, "certify": verdicts.certify, "apply": treatments.apply}
+        mutation = {"load": verdicts.load, "witness": verdicts.register_witness,
+                    "certify": verdicts.certify, "apply": treatments.apply}
         with ListeningArchive(self.state) as ledger:
             if name in mutation:
                 with ledger.write():

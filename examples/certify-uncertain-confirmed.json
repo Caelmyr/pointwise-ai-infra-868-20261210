@@ -1,0 +1,9 @@
+{
+  "certificate": "uncertain-proof",
+  "trial": "uncertain",
+  "rule": {
+    "minimum_pairs": 2,
+    "threshold": "7/8"
+  },
+  "mode": "confirmed"
+}

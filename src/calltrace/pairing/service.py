@@ -1,20 +1,26 @@
-"""Return paired listening statistics and unresolved physical labels."""
+"""Return paired listening statistics, unresolved physical labels and witness feasibility."""
 from collections import defaultdict
 
+from . import _witness
 from ._links import counts, indexed, resolve
 
 
-def score_segments(segments):
+def score_segments(segments, witness_books=()):
     confirmed, missing = resolve(indexed(segments))
     sectors = defaultdict(list)
     for pair in confirmed:
         sectors[pair.sector].append(pair)
-    return {
+    result = {
         "paired": [pair.to_record() for pair in confirmed],
         "unresolved": missing,
         "total": counts(confirmed).to_record(),
         "sectors": {area: counts(pairs).to_record() for area, pairs in sorted(sectors.items())},
     }
+    if witness_books:
+        feasibility = _witness.feasible_associations(missing, witness_books, tuple(clip for segment in segments for clip in segment))
+        result["feasibility"] = feasibility
+        result["panel"] = _witness.panel_bounds(confirmed, feasibility)
+    return result
 
 
 def paired_inventory(result):

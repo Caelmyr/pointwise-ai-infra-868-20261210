@@ -32,6 +32,7 @@ class TestArchiveFlow(unittest.TestCase):
             "job": "pond-job",
             "input_clip": "old-p1",
             "reference_clip": "new-p1",
+            "pairing_status": "confirmed",
             "sector": "pond",
             "processor": "quiet-v2",
             "trial": "clear",

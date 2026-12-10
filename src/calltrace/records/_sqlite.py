@@ -22,9 +22,15 @@ CREATE TABLE IF NOT EXISTS processing_job (
     clip TEXT NOT NULL,
     sector TEXT NOT NULL,
     processor TEXT NOT NULL,
-    paired_after TEXT NOT NULL
+    paired_after TEXT
 );
 CREATE INDEX IF NOT EXISTS processing_job_certificate ON processing_job(certificate);
+CREATE TABLE IF NOT EXISTS witness_book (
+    witness TEXT NOT NULL,
+    trial TEXT NOT NULL REFERENCES listening_trial(trial),
+    document TEXT NOT NULL,
+    PRIMARY KEY (witness, trial)
+);
 """
 
 

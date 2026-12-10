@@ -23,7 +23,7 @@ class Rule:
 class Authorization:
     clip: str
     sector: str
-    paired_after: str
+    paired_after: "str | None"
 
     def to_record(self):
         return {
